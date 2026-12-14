@@ -4,6 +4,22 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- `pcd_cluster`: creating a cluster no longer fails on PCD 2026.12 with
+  `400 gpu.mode must be "passthrough" or "vgpu"` when the configuration has no `gpu` block or leaves `mode` unset,
+  and neither does updating a cluster whose state holds an empty `gpu.mode`, which is what earlier provider
+  versions saved for it. The provider sent `"mode": ""` for a mode the configuration does not set; earlier PCD
+  releases stored that, and 2026.12 refuses it. An unset or empty `mode` is now left out of the request: PCD then
+  gives a new cluster its own default mode, where the release has one, and keeps the stored mode on an update.
+  Clusters already in state plan no change. `gpu = { enabled = false, mode = "passthrough" }`, the way around the
+  error with earlier versions, keeps working and is no longer needed. With `enabled = true`, set `mode`: PCD
+  releases before 2026.8 refuse an enabled cluster without one, and on PCD 2026.12 the next update of an enabled
+  cluster that has no stored mode sets `passthrough`, or fails when one of its hosts does not report support
+  for it.
+
 ## [0.1.23] - 2026-11-14
 
 ### Added
