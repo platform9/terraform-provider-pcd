@@ -92,9 +92,22 @@ type haAPI struct {
 	Enabled bool `json:"enabled"`
 }
 
+// clusterGPUAPI is the gpu group of /v2/clusters, as sent and as read back.
+// Mode carries omitempty on purpose: a mode the plan does not hold must be an
+// absent key, never "". For an absent key resmgr gives a new cluster its own
+// default mode, where the release has one, and keeps the stored mode on an
+// update. With GPU enabled there are two exceptions: releases before PCD 2026.8
+// refuse an absent mode, and PCD 2026.12 sets passthrough on the next update of
+// an enabled cluster that has no stored mode, after checking that the cluster's
+// hosts report support for it. "" is not a mode: earlier releases stored it,
+// and since PCD 2026.12 resmgr answers 400 to it, on a create and on an update
+// alike. An empty mode reaches toAPI from a config without a gpu block or
+// without a mode, and from state that earlier provider versions wrote. The tag
+// changes requests only: a null or missing mode in a response still decodes to
+// "", which is what state has always held for it.
 type clusterGPUAPI struct {
 	Enabled bool   `json:"enabled"`
-	Mode    string `json:"mode"`
+	Mode    string `json:"mode,omitempty"`
 }
 
 type clusterCPUAPI struct {

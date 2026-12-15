@@ -429,7 +429,10 @@ const (
 // clusterJSON is cluster-1 as resmgr returns it after a create whose config set
 // only auto_resource_rebalancing = { enabled = false }: toAPI sends every
 // group, resmgr stores them as sent, and it adds its default
-// rebalancingFrequencyMins to a rebalancing block sent without one.
+// rebalancingFrequencyMins to a rebalancing block sent without one. Its gpu
+// mode is "", as a cluster created by an earlier provider version reports it;
+// the null that PCD 2026.8 to 2026.11 report for a cluster created without a
+// mode reads the same.
 const clusterJSON = `{"name": "cluster-1", "vmHighAvailability": {"enabled": false},
 	"autoResourceRebalancing": {"enabled": false, "rebalancingFrequencyMins": 10},
 	"gpu": {"enabled": false, "mode": ""}, "cpu": {"mode": null, "model": null}}`
@@ -469,8 +472,8 @@ func clusterRow(t *testing.T, state tfsdk.State) clusterModel {
 	return m
 }
 
-// gpuDisabled is the gpu block toAPI sends when the config leaves it unset,
-// as resmgr then reports it.
+// gpuDisabled is the gpu value state holds for a cluster with GPU off and no
+// mode: resmgr reports such a mode as "" or null, and both read as "".
 var gpuDisabled = types.ObjectValueMust(clusterGPUAttrTypes, map[string]attr.Value{
 	"enabled": types.BoolValue(false),
 	"mode":    types.StringValue(""),
